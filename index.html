@@ -7456,8 +7456,24 @@ document.addEventListener('keydown', e => {
 /* ============================================================
    AUTO-SAVE ON VISIBILITY CHANGE
    ============================================================ */
+// Keep every open tab in step, so an older tab can never overwrite newer information
+async function reloadFromLocalIfChanged() {
+  try {
+    if (!encryptionUnlocked) return;
+    const raw = localStorage.getItem(STORE_KEY); if (!raw) return;
+    const env = JSON.parse(raw);
+    if (!(env && env.iv && env.data)) return;
+    const dec = await decryptEnvelopeWithCurrentKey(env);
+    if (!dec || (DATA.meta && dec.meta && dec.meta.lastModified === DATA.meta.lastModified)) return;
+    DATA = mergeWithDefaults(dec);
+    buildDashboard();
+    if (typeof currentModule !== 'undefined' && currentModule) renderModule(currentModule);
+  } catch (e) {}
+}
+window.addEventListener('storage', (e) => { if (e.key === STORE_KEY) reloadFromLocalIfChanged(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') saveData();
+  else reloadFromLocalIfChanged();
 });
 
 console.log('%c🏛️ Life & Legacy Vault - Private Personal Edition', 'color:#8B9B7B; font-size:16px; font-weight:bold; background:#3B342A; padding:8px 16px; border-radius:4px;');
