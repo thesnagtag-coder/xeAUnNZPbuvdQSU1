@@ -1816,6 +1816,9 @@ select.form-control {
   #app-watermark .wm-left, #app-watermark .wm-logo, #app-watermark .wm-license, #app-watermark .wm-right { color: #333 !important; }
 }
 
+
+/* 2026-11-28: phone fix - edition badge shrinks instead of pushing the page 2px wide */
+@media (max-width:420px){.app-header .item-badge{min-width:0;flex-shrink:1;overflow:hidden;text-overflow:ellipsis}}
 </style>
 </head>
 <body>
